@@ -1,0 +1,58 @@
+#!/bin/bas=20          # یہاں 3 یا 5 بھی رکھ سکتے ہیں
+TOTAL_SECONDS=$(( MINUTES * 60 ))
+STEP=1              # animation update interval (seconds)
+
+# Safety: یہ اسکرپٹ کوئی فائل delete یا network action نہیں کرے گا
+# بس ٹرمینل پر پیغامات دکھائے گا اور آخر میں خود بخود ختم ہو جائے گا
+
+start_time=$(date +%s)
+end_time=$(( start_time + TOTAL_SECONDS ))
+
+clear
+echo "شروع کر رہا ہوں — براہِ مہربانی انتظار کریں..."
+echo
+
+# چھوٹا ASCII progress اور پکسلائی animation
+spinner() {
+  local pid=$1
+  local delay=0.1
+  local spinstr='|/-\'
+  while [ "$(( $(date +%s) ))" -lt "$end_time" ]; do
+    for i in $(seq 0 3); do
+      printf "\r[%c] %s" "${spinstr:i:1}" "$2"
+      sleep $delay
+    done
+  done
+}
+
+# Fake steps/messages (non-malicious, just for show)
+messages=(
+  "Scanning system components..."
+  "Analyzing latency and IO..."
+  "Checking user environment..."
+  "Applying harmless simulation routines..."
+  "Generating friendly report..."
+)
+
+# Main loop: ہر چند سیکنڈ بعد پیغام تبدیل کریں
+msg_count=${#messages[@]}
+i=0
+
+while [ "$(date +%s)" -lt "$end_time" ]; do
+  # calculate remaining time
+  now=$(date +%s)
+  rem=$(( end_time - now ))
+  mins=$(( rem / 60 ))
+  secs=$(( rem % 60 ))
+  msg="${messages[$(( i % msg_count ))]}"
+
+  # show header and remaining time
+  printf "\r[%02d:%02d] %s" "$mins" "$secs" "$msg"
+  sleep $STEP
+  i=$(( i + 1 ))
+done
+
+# ختم ہونا — واضح مگر مختصر پیغام
+printf "\r[00:00] Simulation complete.                                  \n"
+echo
+echo "ختم ہو گیا — یہ صرف ایک harmless demo تھا۔"
